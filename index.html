@@ -1,0 +1,1698 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Парадокс паразита: как нечестность убивает систему</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta
+    name="description"
+    content="Парадокс паразита: как нечестность в посреднических системах разрушает рынок через теорию игр, информационную асимметрию и психологию ресентимента."
+  />
+  <style>
+    :root {
+      --bg: #050816;
+      --bg-elevated: rgba(15, 23, 42, 0.96);
+      --bg-elevated-soft: rgba(15, 23, 42, 0.7);
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.2);
+      --accent-strong: #0ea5e9;
+      --accent-secondary: #a855f7;
+      --border-subtle: rgba(148, 163, 184, 0.35);
+      --text-main: #e5e7eb;
+      --text-soft: #9ca3af;
+      --text-dim: #6b7280;
+      --danger: #f97373;
+      --shadow-soft: 0 18px 45px rgba(15, 23, 42, 0.85);
+      --radius-lg: 20px;
+      --radius-xl: 26px;
+      --radius-xxl: 32px;
+      --blur-card: 18px;
+      --transition-fast: 150ms ease-out;
+      --transition-med: 220ms ease-out;
+      --article-width: 760px;
+    }
+
+    body.light {
+      --bg: #f3f4f6;
+      --bg-elevated: #ffffff;
+      --bg-elevated-soft: rgba(255, 255, 255, 0.88);
+      --accent: #0284c7;
+      --accent-soft: rgba(37, 99, 235, 0.08);
+      --accent-strong: #2563eb;
+      --accent-secondary: #7c3aed;
+      --border-subtle: rgba(148, 163, 184, 0.4);
+      --text-main: #0f172a;
+      --text-soft: #4b5563;
+      --text-dim: #6b7280;
+      --shadow-soft: 0 18px 35px rgba(15, 23, 42, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(56, 189, 248, 0.17), transparent 55%),
+        radial-gradient(circle at bottom right, rgba(168, 85, 247, 0.13), transparent 55%),
+        var(--bg);
+      color: var(--text-main);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Reading progress bar */
+    .reading-progress {
+      position: fixed;
+      inset: 0 0 auto 0;
+      height: 4px;
+      z-index: 40;
+      pointer-events: none;
+      background: linear-gradient(to right, transparent, rgba(15, 23, 42, 0.4), transparent);
+    }
+
+    .reading-progress-bar {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, var(--accent-strong), var(--accent-secondary));
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.85);
+      border-radius: 999px;
+      transition: width 80ms linear;
+    }
+
+    /* Layout */
+    .page-shell {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+      gap: 16px;
+    }
+
+    @media (min-width: 1024px) {
+      .page-shell {
+        padding: 24px 32px 32px;
+      }
+    }
+
+    .app-frame {
+      position: relative;
+      flex: 1;
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 16px;
+    }
+
+    /* Top bar */
+    .top-bar {
+      position: sticky;
+      top: 8px;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.94), rgba(15, 23, 42, 0.86));
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      backdrop-filter: blur(18px) saturate(1.4);
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.85);
+    }
+
+    body.light .top-bar {
+      background: linear-gradient(135deg, rgba(248, 250, 252, 0.98), rgba(241, 245, 249, 0.96));
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.1);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background:
+        radial-gradient(circle at 30% 20%, #f97316, transparent 55%),
+        radial-gradient(circle at 70% 70%, #22d3ee, transparent 55%),
+        radial-gradient(circle at 10% 90%, #a855f7, transparent 55%);
+      position: relative;
+      box-shadow:
+        0 0 0 1px rgba(15, 23, 42, 0.7),
+        0 0 18px rgba(56, 189, 248, 0.9);
+      overflow: hidden;
+    }
+
+    body.light .brand-logo {
+      box-shadow:
+        0 0 0 1px rgba(148, 163, 184, 0.45),
+        0 0 14px rgba(56, 189, 248, 0.55);
+    }
+
+    .brand-logo::after {
+      content: "";
+      position: absolute;
+      inset: 18% 18%;
+      border-radius: inherit;
+      border: 2px solid rgba(15, 23, 42, 0.5);
+      mix-blend-mode: soft-light;
+    }
+
+    .brand-text-main {
+      font-weight: 650;
+      letter-spacing: 0.02em;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      color: var(--accent-strong);
+    }
+
+    .brand-text-sub {
+      font-size: 0.78rem;
+      color: var(--text-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+    }
+
+    .top-right-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.8), rgba(15, 23, 42, 0.6));
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      font-size: 0.76rem;
+      color: var(--text-soft);
+    }
+
+    body.light .pill-meta {
+      background: radial-gradient(circle at top left, rgba(248, 250, 252, 0.95), rgba(241, 245, 249, 0.95));
+      border-color: rgba(148, 163, 184, 0.5);
+    }
+
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--accent-strong);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.9);
+    }
+
+    .pill-separator {
+      width: 1px;
+      height: 16px;
+      background: rgba(148, 163, 184, 0.4);
+    }
+
+    .pill-accent {
+      color: var(--accent-strong);
+      font-weight: 500;
+    }
+
+    /* Theme toggle button */
+    .icon-button {
+      position: relative;
+      border: none;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      background: radial-gradient(circle at top left, rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.8));
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      color: var(--text-soft);
+      transition: background var(--transition-med), transform var(--transition-fast), box-shadow var(--transition-med), border-color var(--transition-med);
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.85);
+    }
+
+    .icon-button:hover {
+      transform: translateY(-1px) translateZ(0);
+      border-color: var(--accent-strong);
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.9);
+      background: radial-gradient(circle at top left, rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.95));
+    }
+
+    body.light .icon-button {
+      background: radial-gradient(circle at top left, rgba(248, 250, 252, 0.96), rgba(241, 245, 249, 0.98));
+      box-shadow: 0 10px 24px rgba(148, 163, 184, 0.5);
+    }
+
+    body.light .icon-button:hover {
+      box-shadow: 0 12px 26px rgba(148, 163, 184, 0.7);
+    }
+
+    .icon-button-icon {
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 10%, #facc15, #f97316);
+      position: relative;
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.8);
+      flex-shrink: 0;
+    }
+
+    body.light .icon-button-icon {
+      background: radial-gradient(circle at 30% 10%, #0ea5e9, #1d4ed8);
+      box-shadow: 0 0 12px rgba(37, 99, 235, 0.7);
+    }
+
+    .icon-button-icon::after {
+      content: "";
+      position: absolute;
+      inset: 25% 25%;
+      border-radius: inherit;
+      border: 2px solid rgba(15, 23, 42, 0.5);
+      opacity: 0.9;
+    }
+
+    /* Main content layout */
+    .content-shell {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 18px;
+      align-items: flex-start;
+    }
+
+    @media (min-width: 1024px) {
+      .content-shell {
+        grid-template-columns: 260px minmax(0, 1.9fr);
+        gap: 22px;
+      }
+    }
+
+    @media (min-width: 1280px) {
+      .content-shell {
+        grid-template-columns: 280px minmax(0, 2fr);
+        gap: 26px;
+      }
+    }
+
+    /* Sidebar (TOC) */
+    .sidebar {
+      position: sticky;
+      top: 68px;
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      max-height: calc(100vh - 96px);
+    }
+
+    @media (min-width: 1024px) {
+      .sidebar {
+        display: flex;
+      }
+    }
+
+    .sidebar-card {
+      background: linear-gradient(145deg, var(--bg-elevated), var(--bg-elevated-soft));
+      border-radius: var(--radius-xl);
+      padding: 16px 14px;
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(var(--blur-card)) saturate(1.4);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sidebar-card::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background:
+        radial-gradient(circle at top left, rgba(56, 189, 248, 0.18), transparent 55%),
+        radial-gradient(circle at bottom right, rgba(168, 85, 247, 0.18), transparent 55%);
+      opacity: 0.8;
+      pointer-events: none;
+      mix-blend-mode: soft-light;
+    }
+
+    .sidebar-card-inner {
+      position: relative;
+      z-index: 1;
+    }
+
+    .sidebar-label {
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 8px;
+    }
+
+    .sidebar-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--accent-strong);
+      margin-bottom: 10px;
+    }
+
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.88rem;
+    }
+
+    .toc-item {
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .toc-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 9px;
+      border-radius: inherit;
+      color: var(--text-soft);
+      text-decoration: none;
+      border: 1px solid transparent;
+      background: transparent;
+      transition: background var(--transition-med), color var(--transition-med), border-color var(--transition-med), transform var(--transition-fast), box-shadow var(--transition-med);
+      font-size: 0.84rem;
+      position: relative;
+    }
+
+    .toc-link::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.5);
+      flex-shrink: 0;
+      box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.7);
+    }
+
+    .toc-link span {
+      position: relative;
+      z-index: 1;
+    }
+
+    .toc-link:hover {
+      background: radial-gradient(circle at 0% 50%, rgba(56, 189, 248, 0.22), rgba(15, 23, 42, 0.85));
+      color: var(--accent-strong);
+      border-color: rgba(56, 189, 248, 0.65);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.85);
+      transform: translateY(-1px);
+    }
+
+    .toc-link.active {
+      background:
+        radial-gradient(circle at 0% 50%, rgba(56, 189, 248, 0.4), rgba(15, 23, 42, 0.9));
+      color: #f9fafb;
+      border-color: rgba(56, 189, 248, 0.85);
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.95);
+    }
+
+    body.light .toc-link.active {
+      color: #0f172a;
+      background:
+        radial-gradient(circle at 0% 50%, rgba(56, 189, 248, 0.16), rgba(255, 255, 255, 0.98));
+      box-shadow: 0 10px 24px rgba(148, 163, 184, 0.55);
+    }
+
+    .toc-link.active::before {
+      background: #f97316;
+      box-shadow:
+        0 0 0 1px rgba(15, 23, 42, 0.8),
+        0 0 18px rgba(249, 115, 22, 0.9);
+    }
+
+    .sidebar-note {
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: var(--text-dim);
+    }
+
+    .sidebar-tagline {
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.4);
+      font-size: 0.78rem;
+      color: var(--text-dim);
+    }
+
+    .sidebar-tagline strong {
+      color: var(--accent-secondary);
+      font-weight: 600;
+    }
+
+    /* Article container */
+    .article-card {
+      position: relative;
+      background: radial-gradient(circle at top left, rgba(15, 23, 42, 0.98), rgba(15, 23, 42, 0.96));
+      border-radius: var(--radius-xxl);
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      box-shadow: var(--shadow-soft);
+      backdrop-filter: blur(var(--blur-card)) saturate(1.4);
+      padding: 22px 18px 22px;
+      overflow: hidden;
+    }
+
+    body.light .article-card {
+      background: radial-gradient(circle at top left, rgba(248, 250, 252, 0.97), rgba(241, 245, 249, 0.98));
+      border-color: rgba(148, 163, 184, 0.5);
+      box-shadow: 0 22px 40px rgba(148, 163, 184, 0.7);
+    }
+
+    @media (min-width: 768px) {
+      .article-card {
+        padding: 26px 30px 28px;
+      }
+    }
+
+    @media (min-width: 1200px) {
+      .article-card {
+        padding: 30px 34px 32px;
+      }
+    }
+
+    .article-card::before,
+    .article-card::after {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      opacity: 0.55;
+      pointer-events: none;
+      mix-blend-mode: soft-light;
+    }
+
+    .article-card::before {
+      background:
+        radial-gradient(circle at 0% 0%, rgba(56, 189, 248, 0.22), transparent 55%),
+        radial-gradient(circle at 100% 0%, rgba(96, 165, 250, 0.18), transparent 55%);
+    }
+
+    .article-card::after {
+      background:
+        radial-gradient(circle at 0% 100%, rgba(168, 85, 247, 0.2), transparent 55%),
+        radial-gradient(circle at 100% 100%, rgba(251, 113, 133, 0.18), transparent 55%);
+    }
+
+    .article-inner {
+      position: relative;
+      z-index: 1;
+      max-width: var(--article-width);
+      margin: 0 auto;
+    }
+
+    /* Hero */
+    .article-kicker {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--accent-strong);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(56, 189, 248, 0.6);
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.75));
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.9);
+      margin-bottom: 10px;
+    }
+
+    body.light .article-kicker {
+      background: linear-gradient(135deg, rgba(248, 250, 252, 0.96), rgba(241, 245, 249, 0.96));
+      box-shadow: 0 10px 24px rgba(148, 163, 184, 0.7);
+    }
+
+    .article-kicker-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #f97316;
+      box-shadow:
+        0 0 0 1px rgba(15, 23, 42, 0.8),
+        0 0 14px rgba(249, 115, 22, 0.85);
+    }
+
+    .article-title {
+      font-size: 1.85rem;
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      font-weight: 750;
+      margin: 4px 0 8px;
+      color: #f9fafb;
+    }
+
+    body.light .article-title {
+      color: #020617;
+    }
+
+    @media (min-width: 768px) {
+      .article-title {
+        font-size: 2.1rem;
+      }
+    }
+
+    .article-subtitle {
+      font-size: 0.98rem;
+      color: var(--text-soft);
+      max-width: 40rem;
+      margin-bottom: 14px;
+    }
+
+    .article-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      margin-bottom: 18px;
+    }
+
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      background: rgba(15, 23, 42, 0.6);
+    }
+
+    body.light .meta-pill {
+      background: rgba(248, 250, 252, 0.9);
+    }
+
+    .meta-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--accent-secondary);
+      box-shadow: 0 0 12px rgba(168, 85, 247, 0.9);
+    }
+
+    .meta-accent {
+      color: var(--accent-strong);
+    }
+
+    .article-divider {
+      height: 1px;
+      background: linear-gradient(
+        to right,
+        transparent,
+        rgba(148, 163, 184, 0.65),
+        transparent
+      );
+      margin: 14px 0 18px;
+    }
+
+    /* Article body */
+    article {
+      font-size: 0.97rem;
+      color: var(--text-main);
+    }
+
+    article h2 {
+      font-size: 1.18rem;
+      margin: 22px 0 10px;
+      letter-spacing: -0.01em;
+      color: #e5e7eb;
+    }
+
+    body.light article h2 {
+      color: #0f172a;
+    }
+
+    article h3 {
+      font-size: 1rem;
+      margin: 18px 0 6px;
+      color: var(--accent-strong);
+    }
+
+    article p {
+      margin: 7px 0 7px;
+      color: var(--text-main);
+    }
+
+    article strong {
+      color: #e5e7eb;
+    }
+
+    body.light article strong {
+      color: #0f172a;
+    }
+
+    article ul {
+      margin: 6px 0 8px 1.1rem;
+      padding: 0;
+      color: var(--text-main);
+    }
+
+    article li {
+      margin: 2px 0;
+    }
+
+    .lead-paragraph {
+      font-size: 1rem;
+      color: var(--text-soft);
+      margin-bottom: 10px;
+    }
+
+    .concept-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+      margin: 16px 0 6px;
+    }
+
+    @media (min-width: 768px) {
+      .concept-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .concept-card {
+      position: relative;
+      border-radius: 18px;
+      padding: 10px 11px;
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.94), rgba(15, 23, 42, 0.88));
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      overflow: hidden;
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.9);
+    }
+
+    body.light .concept-card {
+      background: radial-gradient(circle at top left, rgba(248, 250, 252, 0.98), rgba(241, 245, 249, 0.97));
+      box-shadow: 0 12px 22px rgba(148, 163, 184, 0.6);
+    }
+
+    .concept-card::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(56, 189, 248, 0.18), transparent 55%),
+        radial-gradient(circle at 100% 100%, rgba(168, 85, 247, 0.18), transparent 55%);
+      opacity: 0.8;
+      pointer-events: none;
+      mix-blend-mode: soft-light;
+    }
+
+    .concept-card-inner {
+      position: relative;
+      z-index: 1;
+    }
+
+    .concept-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-dim);
+      margin-bottom: 4px;
+    }
+
+    .concept-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: #e5e7eb;
+    }
+
+    body.light .concept-title {
+      color: #020617;
+    }
+
+    .concept-text {
+      font-size: 0.8rem;
+      color: var(--text-soft);
+    }
+
+    .highlight-box {
+      margin: 16px 0 10px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: radial-gradient(circle at 0% 0%, rgba(56, 189, 248, 0.16), rgba(15, 23, 42, 0.96));
+      border: 1px solid rgba(56, 189, 248, 0.65);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.95);
+      font-size: 0.88rem;
+      color: var(--text-main);
+    }
+
+    body.light .highlight-box {
+      background: radial-gradient(circle at 0% 0%, rgba(56, 189, 248, 0.08), rgba(248, 250, 252, 0.98));
+      box-shadow: 0 10px 24px rgba(148, 163, 184, 0.6);
+    }
+
+    .highlight-title {
+      font-size: 0.86rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--accent-strong);
+      margin-bottom: 4px;
+    }
+
+    .highlight-body {
+      font-size: 0.9rem;
+      color: var(--text-main);
+    }
+
+    .section-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--text-dim);
+      margin-bottom: 4px;
+    }
+
+    .section-label-pill {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 20%, rgba(56, 189, 248, 0.9), rgba(59, 130, 246, 0.7));
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.65rem;
+      color: #0b1120;
+      box-shadow:
+        0 0 0 1px rgba(15, 23, 42, 0.9),
+        0 0 16px rgba(59, 130, 246, 0.9);
+    }
+
+    body.light .section-label-pill {
+      box-shadow:
+        0 0 0 1px rgba(148, 163, 184, 0.7),
+        0 0 14px rgba(59, 130, 246, 0.7);
+    }
+
+    .danger-text {
+      color: var(--danger);
+    }
+
+    .conclusion-section {
+      margin-top: 20px;
+      padding-top: 12px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.5);
+    }
+
+    .conclusion-callout {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(15, 23, 42, 0.9));
+      border: 1px solid rgba(148, 163, 184, 0.55);
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      font-size: 0.9rem;
+      color: var(--text-soft);
+    }
+
+    body.light .conclusion-callout {
+      background: linear-gradient(135deg, rgba(248, 250, 252, 0.99), rgba(241, 245, 249, 0.98));
+      border-color: rgba(148, 163, 184, 0.6);
+    }
+
+    .conclusion-icon {
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 20%, rgba(56, 189, 248, 0.9), rgba(168, 85, 247, 0.9));
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.9);
+      flex-shrink: 0;
+      margin-top: 2px;
+      position: relative;
+    }
+
+    .conclusion-icon::after {
+      content: "!";
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #0b1120;
+    }
+
+    .conclusion-text strong {
+      color: #e5e7eb;
+    }
+
+    body.light .conclusion-text strong {
+      color: #020617;
+    }
+
+    /* Mobile TOC & footer meta */
+    .mobile-toc {
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    @media (min-width: 1024px) {
+      .mobile-toc {
+        display: none;
+      }
+    }
+
+    .mobile-toc-toggle {
+      width: 100%;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.55);
+      padding: 7px 10px;
+      background: radial-gradient(circle at 0% 0%, rgba(56, 189, 248, 0.14), rgba(15, 23, 42, 0.96));
+      color: var(--text-soft);
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      transition: background var(--transition-med), border-color var(--transition-med), box-shadow var(--transition-med), transform var(--transition-fast);
+    }
+
+    body.light .mobile-toc-toggle {
+      background: radial-gradient(circle at 0% 0%, rgba(56, 189, 248, 0.08), rgba(248, 250, 252, 0.99));
+    }
+
+    .mobile-toc-toggle:hover {
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.9);
+      border-color: rgba(56, 189, 248, 0.8);
+      transform: translateY(-1px);
+    }
+
+    body.light .mobile-toc-toggle:hover {
+      box-shadow: 0 10px 22px rgba(148, 163, 184, 0.7);
+    }
+
+    .mobile-toc-toggle-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mobile-toc-toggle-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--accent-strong);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.9);
+    }
+
+    .mobile-toc-toggle span {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+    }
+
+    .mobile-toc-toggle-icon {
+      font-size: 0.9rem;
+      color: var(--text-dim);
+      transform: translateY(1px);
+      transition: transform var(--transition-med);
+    }
+
+    .mobile-toc-toggle.open .mobile-toc-toggle-icon {
+      transform: rotate(90deg) translateY(0);
+    }
+
+    .mobile-toc-panel {
+      margin-top: 6px;
+      border-radius: 16px;
+      border: 1px solid rgba(148, 163, 184, 0.55);
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(15, 23, 42, 0.9));
+      padding: 10px 10px 8px;
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 220ms ease-out, opacity 220ms ease-out, transform 200ms ease-out;
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+
+    body.light .mobile-toc-panel {
+      background: linear-gradient(135deg, rgba(248, 250, 252, 0.99), rgba(241, 245, 249, 0.99));
+    }
+
+    .mobile-toc-panel.open {
+      max-height: 300px;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .mobile-toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      font-size: 0.86rem;
+    }
+
+    .mobile-toc-item {
+      margin-bottom: 4px;
+    }
+
+    .mobile-toc-link {
+      display: block;
+      padding: 5px 7px;
+      border-radius: 999px;
+      text-decoration: none;
+      color: var(--text-soft);
+      border: 1px solid transparent;
+      transition: background var(--transition-med), color var(--transition-med), border-color var(--transition-med);
+      font-size: 0.84rem;
+    }
+
+    .mobile-toc-link:hover {
+      background: rgba(15, 23, 42, 0.85);
+      color: var(--accent-strong);
+      border-color: rgba(56, 189, 248, 0.7);
+    }
+
+    body.light .mobile-toc-link:hover {
+      background: rgba(226, 232, 240, 0.95);
+    }
+
+    .mobile-toc-link.active {
+      background: rgba(56, 189, 248, 0.2);
+      color: var(--accent-strong);
+      border-color: rgba(56, 189, 248, 0.85);
+    }
+
+    .footer-meta {
+      margin-top: 20px;
+      padding-top: 12px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.5);
+      font-size: 0.8rem;
+      color: var(--text-dim);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 18px;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .footer-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag-pill {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px dashed rgba(148, 163, 184, 0.7);
+      color: var(--text-dim);
+      background: rgba(15, 23, 42, 0.7);
+    }
+
+    body.light .tag-pill {
+      background: rgba(248, 250, 252, 0.95);
+    }
+
+    .footer-right-meta {
+      font-size: 0.76rem;
+      color: var(--text-dim);
+    }
+  </style>
+</head>
+<body>
+  <div class="reading-progress">
+    <div class="reading-progress-bar" id="readingProgressBar"></div>
+  </div>
+
+  <div class="page-shell">
+    <div class="app-frame">
+      <!-- Top bar -->
+      <header class="top-bar">
+        <div class="brand">
+          <div class="brand-logo"></div>
+          <div>
+            <div class="brand-text-main">Парадокс паразита</div>
+            <div class="brand-text-sub">Социология · Экономика · Психология</div>
+          </div>
+        </div>
+        <div class="top-right-controls">
+          <div class="pill-meta">
+            <div class="pill-dot"></div>
+            <span>Режим чтения</span>
+            <div class="pill-separator"></div>
+            <span class="pill-accent" id="readingTimeLabel">~ 7 минут</span>
+          </div>
+          <button class="icon-button" id="themeToggle" type="button" aria-label="Переключить тему">
+            <div class="icon-button-icon"></div>
+            <span>Тема</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main content -->
+      <main class="content-shell">
+        <!-- Sidebar -->
+        <aside class="sidebar" aria-label="Оглавление статьи">
+          <div class="sidebar-card">
+            <div class="sidebar-card-inner">
+              <div class="sidebar-label">Навигация</div>
+              <div class="sidebar-title">Структура статьи</div>
+              <ul class="toc-list">
+                <li class="toc-item">
+                  <a href="#intro" class="toc-link" data-section-link="intro">
+                    <span>Введение: рынок на доверии</span>
+                  </a>
+                </li>
+                <li class="toc-item">
+                  <a href="#economics" class="toc-link" data-section-link="economics">
+                    <span>1. Экономический аспект</span>
+                  </a>
+                </li>
+                <li class="toc-item">
+                  <a href="#psychology" class="toc-link" data-section-link="psychology">
+                    <span>2. Психологический аспект</span>
+                  </a>
+                </li>
+                <li class="toc-item">
+                  <a href="#asymmetry" class="toc-link" data-section-link="asymmetry">
+                    <span>3. Асимметрия как инструмент</span>
+                  </a>
+                </li>
+                <li class="toc-item">
+                  <a href="#collapse" class="toc-link" data-section-link="collapse">
+                    <span>4. Динамика коллапса</span>
+                  </a>
+                </li>
+                <li class="toc-item">
+                  <a href="#conclusion" class="toc-link" data-section-link="conclusion">
+                    <span>Заключение</span>
+                  </a>
+                </li>
+              </ul>
+
+              <div class="sidebar-note">
+                Навигация кликабельна: можно сразу прыгать к интересующему блоку и видеть,
+                где вы находитесь по мере прокрутки.
+              </div>
+
+              <div class="sidebar-tagline">
+                <strong>Идея статьи:</strong> нечестные игроки не просто «крутятся», они
+                паразитируют на доверии, разрушая систему, которая их кормит.
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Article -->
+        <section class="article-card">
+          <div class="article-inner">
+            <!-- Mobile TOC -->
+            <div class="mobile-toc">
+              <button class="mobile-toc-toggle" id="mobileTocToggle" type="button">
+                <span class="mobile-toc-toggle-label">
+                  <span class="mobile-toc-toggle-dot"></span>
+                  <span>Оглавление</span>
+                </span>
+                <span class="mobile-toc-toggle-icon">›</span>
+              </button>
+              <div class="mobile-toc-panel" id="mobileTocPanel">
+                <ul class="mobile-toc-list">
+                  <li class="mobile-toc-item">
+                    <a href="#intro" class="mobile-toc-link" data-section-link="intro">
+                      Введение: рынок на доверии
+                    </a>
+                  </li>
+                  <li class="mobile-toc-item">
+                    <a href="#economics" class="mobile-toc-link" data-section-link="economics">
+                      1. Экономический аспект
+                    </a>
+                  </li>
+                  <li class="mobile-toc-item">
+                    <a href="#psychology" class="mobile-toc-link" data-section-link="psychology">
+                      2. Психологический аспект
+                    </a>
+                  </li>
+                  <li class="mobile-toc-item">
+                    <a href="#asymmetry" class="mobile-toc-link" data-section-link="asymmetry">
+                      3. Асимметрия как инструмент
+                    </a>
+                  </li>
+                  <li class="mobile-toc-item">
+                    <a href="#collapse" class="mobile-toc-link" data-section-link="collapse">
+                      4. Динамика коллапса
+                    </a>
+                  </li>
+                  <li class="mobile-toc-item">
+                    <a href="#conclusion" class="mobile-toc-link" data-section-link="conclusion">
+                      Заключение
+                    </a>
+                  </li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Hero -->
+            <div class="article-kicker">
+              <span class="article-kicker-dot"></span>
+              <span>Социальная критика без розовых очков</span>
+            </div>
+            <h1 class="article-title">
+              Парадокс паразита: как нечестность убивает систему, которая её кормит
+            </h1>
+            <p class="article-subtitle">
+              Посреднические рынки существуют на доверии и асимметрии знаний. Именно это делает их
+              одновременно жизненно важными и уязвимыми для экономического паразитизма,
+              ресентимента и системного мошенничества.
+            </p>
+
+            <div class="article-meta-row">
+              <div class="meta-pill">
+                <div class="meta-dot"></div>
+                <span>Теория игр · Рынок «лимонов» · Ресентимент</span>
+              </div>
+              <div class="meta-pill">
+                <span class="meta-accent">Формат:</span>
+                <span>аналитическая эссеистика</span>
+              </div>
+            </div>
+
+            <div class="article-divider"></div>
+
+            <p class="lead-paragraph" id="intro">
+              Современные рынки, особенно посреднические — от недвижимости до логистики и найма
+              персонала, — существуют не столько на законах, сколько на доверии. Клиент обращается
+              к риелтору, брокеру или агенту не потому, что физически не может совершить сделку
+              сам, а потому что верит: посредник сэкономит его время, снизит риски и компенсирует
+              нехватку компетенций.
+            </p>
+
+            <p class="lead-paragraph">
+              Именно на этом фундаменте доверия и асимметрии знаний возникает парадокс: чем более
+              успешна система, тем сильнее в ней тянет к паразитированию — к нечестной монетизации
+              чужого доверия и репутации. В какой-то момент количество таких «паразитов» становится
+              критическим, и система, которая долго кормила их, начинает разрушаться.
+            </p>
+
+            <p>
+              Ниже разберём, как устроен этот парадокс — через призму теории игр, концепции
+              информационной асимметрии и психологии ресентимента, отсылающей к знаменитому
+              вопросу Достоевского: «Тварь я дрожащая или право имею?».
+            </p>
+
+            <div class="concept-grid">
+              <div class="concept-card">
+                <div class="concept-card-inner">
+                  <div class="concept-label">Теория игр</div>
+                  <div class="concept-title">Проблема безбилетника</div>
+                  <div class="concept-text">
+                    Нечестные игроки извлекают выгоду из коллективного ресурса доверия, не внося
+                    вклад в его поддержание.
+                  </div>
+                </div>
+              </div>
+              <div class="concept-card">
+                <div class="concept-card-inner">
+                  <div class="concept-label">Информация</div>
+                  <div class="concept-title">Рынок «лимонов»</div>
+                  <div class="concept-text">
+                    Когда клиент не может отличить честного агента от мошенника, он перестаёт
+                    платить всем, и рынок схлопывается.
+                  </div>
+                </div>
+              </div>
+              <div class="concept-card">
+                <div class="concept-card-inner">
+                  <div class="concept-label">Психология</div>
+                  <div class="concept-title">Ресентимент и «право имею»</div>
+                  <div class="concept-text">
+                    Мошенничество становится способом самоутверждения того, кто не может
+                    конкурировать в честной игре.
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="highlight-box">
+              <div class="highlight-title">Коротко о главном</div>
+              <div class="highlight-body">
+                <strong>Нечестные игроки не существуют в вакууме.</strong> Им жизненно необходимо
+                честное большинство, чтобы было к чему присосаться. Как только паразитов становится
+                слишком много, организм — рынок, институт, система — погибает, унося их с собой.
+              </div>
+            </div>
+
+            <!-- Section 1 -->
+            <section id="economics" data-section>
+              <div class="section-label">
+                <div class="section-label-pill">1</div>
+                <span>Экономический аспект</span>
+              </div>
+              <h2>Проблема безбилетника и рынок «лимонов»</h2>
+
+              <h3>1.1. Посредник как продукт асимметрии</h3>
+              <p>
+                Посреднический бизнес, в частности рынок недвижимости, по сути продаёт не сам
+                объект (квартиру, дом, офис), а время и компетенции. Теоретически любой человек
+                может:
+              </p>
+              <ul>
+                <li>найти покупателя или продавца самостоятельно;</li>
+                <li>изучить базовые законы и процедуры;</li>
+                <li>провести сделку без участия агента.</li>
+              </ul>
+              <p>
+                Роль риелтора в другом: за счёт опыта, информации и профессиональных связей он
+                снижает издержки клиента — временные, финансовые, эмоциональные. То есть система
+                изначально строится на <strong>асимметрии информации</strong>: агент знает гораздо
+                больше, чем клиент.
+              </p>
+              <p>
+                Эта же асимметрия создаёт пространство для злоупотреблений. Там, где одна сторона
+                почти полностью зависит от честности другой, всегда возникают игроки, для которых
+                главная цель — не оказать услугу, а максимизировать выгоду через манипуляцию.
+              </p>
+
+              <h3>1.2. Экономика доверия и «фрирайдеры»</h3>
+              <p>
+                Любой рынок посредников держится на <strong>экономике доверия</strong>. Клиент
+                приходит к риелтору, исходя из презумпции добросовестности: «если я плачу, мне
+                помогут, а не обманут». Годы относительно честной работы множества участников
+                формируют репутацию отрасли. Это — общий, коллективно созданный ресурс.
+              </p>
+              <p>
+                Нечестные игроки, напротив, выступают классическими
+                <strong>фрирайдерами (free riders)</strong>:
+              </p>
+              <ul>
+                <li>они ничего не инвестируют в репутацию рынка;</li>
+                <li>они зарабатывают именно потому, что клиент по инерции ожидает честности;</li>
+                <li>их прибыль — это монетизация не ими созданного доверия.</li>
+              </ul>
+              <p>
+                Если представить ситуацию, в которой все посредники на рынке недвижимости становятся
+                мошенниками, система рушится почти мгновенно. Как только клиент убеждается, что
+                вероятность быть обманутым близка к 100%, рациональная стратегия — вовсе отказаться
+                от института посредничества и вернуться к прямым сделкам.
+              </p>
+              <p>
+                Паразит живёт за счёт организма, но если все клетки становятся «паразитическими»,
+                организм умирает, а вместе с ним — и паразит.
+              </p>
+
+              <h3>1.3. Рынок «лимонов»: когда честным больше не выгодно</h3>
+              <p>
+                Экономист Джордж Акерлоф описал этот механизм в модели
+                <strong>«рынка лимонов»</strong>. Если покупатель не может отличить качественный
+                товар от некачественного, он не готов платить премию за качество. В итоге:
+              </p>
+              <ul>
+                <li>честные продавцы уходят с рынка: работать себе в убыток бессмысленно;</li>
+                <li>остаются те, кто продаёт «лимоны» — заведомо худший продукт;</li>
+                <li>доверие исчезает, рынок схлопывается.</li>
+              </ul>
+              <p>
+                На посреднических рынках логика та же. Если клиент не может отличить честного
+                агента от мошенника, он постепенно перестаёт доверять <em>всем</em>. Честным
+                становится невыгодно играть по правилам, и ниша заполняется именно теми, чьё
+                существование возможно только за счёт асимметрии и обмана.
+              </p>
+            </section>
+
+            <!-- Section 2 -->
+            <section id="psychology" data-section>
+              <div class="section-label">
+                <div class="section-label-pill">2</div>
+                <span>Психологический аспект</span>
+              </div>
+              <h2>«Комплекс Достоевского» и психология паразита</h2>
+
+              <p>
+                Экономический анализ объясняет, <em>как</em> рушится система. Но он не отвечает на
+                вопрос, <em>почему</em> отдельные люди выбирают стратегию паразитирования, хотя она
+                разрушительна в долгосрочной перспективе.
+              </p>
+              <p>
+                Здесь в игру вступает психология — в том числе мотивы, которые можно описать как
+                <strong>ресентимент</strong> и условный «комплекс Достоевского».
+              </p>
+
+              <h3>2.1. Деньги как сублимация внутренней неполноценности</h3>
+              <p>
+                Для значительной части «серых» посредников деньги — не столько инструмент
+                благосостояния, сколько способ залатать внутреннюю дырку в самооценке. Корни этого
+                часто уходят в:
+              </p>
+              <ul>
+                <li>ощущения собственной ничтожности или непризнанности;</li>
+                <li>ранние травмы, связанные с унижением, бедностью, социальной неполноправностью;</li>
+                <li>убеждённость, что честным трудом им никогда не добиться желаемого статуса.</li>
+              </ul>
+              <p>
+                В результате рождается классическая <strong>гиперкомпенсация</strong>. Человек,
+                который не чувствует в себе силы и таланта создавать ценность, стремится доказать
+                свою значимость через доминирование и эксплуатацию других.
+              </p>
+
+              <h3>2.2. «Право имею»: рационализация нарушений</h3>
+              <p>
+                Нарушая нормы, такой человек сталкивается с внутренним конфликтом: образ «я – умный
+                и особенный» плохо сочетается с реальностью «я обманываю людей». Чтобы сохранить
+                целостность эго, психика запускает набор оправданий:
+              </p>
+              <ul>
+                <li>«Я не обманываю — я просто кручусь»;</li>
+                <li>«Лох — это не жертва, это диагноз»;</li>
+                <li>«Государство само ворует, почему мне нельзя?»;</li>
+                <li>«Все так делают, я просто не хочу быть лохом».</li>
+              </ul>
+              <p>
+                Это и есть психология ресентимента: ненависть и презрение к тем, кто живёт честно,
+                в сочетании с убеждённостью в собственном «праве» нарушать правила. В терминах
+                Достоевского — стремление доказать себе, что ты не «дрожащая тварь», а тот, кто
+                «право имеет».
+              </p>
+
+              <h3>2.3. Тёмная триада и тяга к паразитированию</h3>
+              <p>
+                Посреднические и полулегальные ниши нередко привлекают людей с выраженными чертами
+                так называемой <strong>Тёмной триады</strong>:
+              </p>
+              <ul>
+                <li>нарциссизм (завышенное чувство собственной важности);</li>
+                <li>макиавеллизм (склонность к манипуляциям и цинизму);</li>
+                <li>психопатия (эмоциональная холодность, отсутствие эмпатии).</li>
+              </ul>
+              <p>
+                Для таких людей:
+              </p>
+              <ul>
+                <li>созидание — слишком долго, сложно и не даёт ощущения немедленного превосходства;</li>
+                <li>обман — не просто технология заработка, а форма самоутверждения;</li>
+                <li>успешная манипуляция воспринимается как доказательство личной «избранности».</li>
+              </ul>
+              <p>
+                Честная конкуренция делает их «одними из многих». Мошенничество, напротив, позволяет
+                ощущать себя стоящим «над системой» — тем, кто использует правила, а не подчиняется
+                им.
+              </p>
+            </section>
+
+            <!-- Section 3 -->
+            <section id="asymmetry" data-section>
+              <div class="section-label">
+                <div class="section-label-pill">3</div>
+                <span>Асимметрия как инструмент</span>
+              </div>
+              <h2>Знание против незнания: кого защищает посредник</h2>
+
+              <p>
+                Исходная точка всей конструкции — <strong>асимметрия информации</strong>. Она может
+                быть нейтральным инструментом, а может — оружием.
+              </p>
+
+              <h3>3.1. Честный агент: уменьшение асимметрии</h3>
+              <p>
+                Честный риелтор или посредник использует своё преимущество в знаниях для:
+              </p>
+              <ul>
+                <li>защиты интересов клиента;</li>
+                <li>предупреждения рисков и ошибок;</li>
+                <li>упрощения сложной сделки;</li>
+                <li>прозрачного объяснения условий и последствий.</li>
+              </ul>
+              <p>
+                Его цель — <strong>снизить</strong> асимметрию, сделать систему более
+                предсказуемой, а взаимодействие — менее опасным для клиента. За это он получает
+                легитимное вознаграждение.
+              </p>
+
+              <h3>3.2. Нечестный агент: усиление асимметрии</h3>
+              <p>
+                Нечестный посредник поступает диаметрально противоположным образом:
+              </p>
+              <ul>
+                <li>сознательно усложняет и запутывает объяснения;</li>
+                <li>скрывает важные детали сделки;</li>
+                <li>эксплуатирует страх и незнание клиента;</li>
+                <li>подаёт себя как «единственного, кто может разобраться».</li>
+              </ul>
+              <p>
+                То, что должно было быть сервисом по снижению рисков, превращается в механизм по их
+                <strong>усилению</strong>, но уже в интересах посредника. Инструмент знания
+                становится инструментом подчинения.
+              </p>
+            </section>
+
+            <!-- Section 4 -->
+            <section id="collapse" data-section>
+              <div class="section-label">
+                <div class="section-label-pill">4</div>
+                <span>Динамика коллапса</span>
+              </div>
+              <h2>От отдельных паразитов к системной опухоли</h2>
+
+              <p>
+                Пока доля нечестных игроков в системе относительно мала, рынок сохраняет
+                устойчивость за счёт честного большинства. Но по мере роста доли «паразитов»
+                происходят несколько этапов деградации.
+              </p>
+
+              <h3>4.1. Потеря различимости и снижение оплаты честности</h3>
+              <p>Последовательность выглядит так:</p>
+              <ul>
+                <li>клиент всё чаще сталкивается с обманом и злоупотреблениями;</li>
+                <li>репутация отрасли в целом начинает портиться;</li>
+                <li>отличить честного агента от мошенника становится почти невозможно;</li>
+                <li>клиент перестаёт быть готовым платить «премию за доверие» кому бы то ни было.</li>
+              </ul>
+              <p>
+                Честные игроки оказываются в невыгодном положении: они несут большие издержки
+                (работают честно, вкладываются в сервис и репутацию), но вынуждены конкурировать с
+                теми, кто зарабатывает на обмане. Их маржа сжимается, и в какой-то момент выход с
+                рынка становится рациональным решением.
+              </p>
+
+              <h3>4.2. Злокачественная селекция и обрушение системы</h3>
+              <p>
+                Далее запускается механизм, который можно описать как
+                <strong>злокачественную селекцию</strong>:
+              </p>
+              <ul>
+                <li>честные уходят, остаются в основном мошенники и «серые» агенты;</li>
+                <li>доверие клиентов падает до минимального уровня;</li>
+                <li>объём сделок через посредников сокращается;</li>
+                <li>институт посредничества обесценивается в глазах общества.</li>
+              </ul>
+              <p>
+                В пределе рынок возвращается к состоянию хаоса: люди предпочитают рисковать в
+                прямых сделках, чем платить тем, кому не доверяют. Система, на которой
+                паразитировали, перестаёт существовать в прежнем виде.
+              </p>
+              <p>
+                Это — точное подобие онкологической модели: раковая клетка считает, что она имеет
+                «право» расти бесконечно, игнорируя потребности организма. Но её собственное
+                выживание неотделимо от выживания того тела, которое она разрушает. С гибелью
+                организма гибнет и опухоль.
+              </p>
+            </section>
+
+            <!-- Conclusion -->
+            <section id="conclusion" data-section class="conclusion-section">
+              <h2>Заключение: коррупция как форма самоубийства системы</h2>
+
+              <p>
+                Нечестность в посреднических системах — это не «житейская хитрость» и не «умение
+                крутиться», а форма социального и психологического паразитизма.
+              </p>
+              <p>
+                <strong>С экономической точки зрения</strong> такие игроки — free riders, живущие
+                за счёт доверия, которое создают и поддерживают честные участники.
+              </p>
+              <p>
+                <strong>С точки зрения теории информации</strong> они эксплуатируют и усиливают
+                асимметрию, вместо того чтобы сглаживать её.
+              </p>
+              <p>
+                <strong>С психологической точки зрения</strong> ими нередко движут ресентимент и
+                потребность доказать себе, что они «право имеют» стоять выше правил и других людей.
+              </p>
+
+              <div class="conclusion-callout">
+                <div class="conclusion-icon"></div>
+                <div class="conclusion-text">
+                  В системе, где слишком много таких игроков, наступает
+                  <span class="danger-text">неизбежная деградация</span>: как только доверие
+                  размывается и честным становится невыгодно работать, рынок входит в фазу
+                  «лимонного» коллапса. Паразиту жизненно необходим здоровый организм — но его
+                  стратегия в конечном итоге этот организм уничтожает.
+                  <br /><br />
+                  <strong>
+                    Коррупция, мошенничество и манипуляция — не альтернатива честной игре, а её
+                    медленное самоубийство.
+                  </strong>
+                </div>
+              </div>
+            </section>
+
+            <!-- Footer meta -->
+            <footer class="footer-meta">
+              <div class="footer-tags">
+                <span class="tag-pill">#теория игр</span>
+                <span class="tag-pill">#институции</span>
+                <span class="tag-pill">#рынок недвижимости</span>
+                <span class="tag-pill">#ресентимент</span>
+              </div>
+              <div class="footer-right-meta">
+                Режим: глубинный разбор · Без иллюзий и без скидок на «так живут все»
+              </div>
+            </footer>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const body = document.body;
+      const progressBar = document.getElementById("readingProgressBar");
+      const themeToggle = document.getElementById("themeToggle");
+      const mobileTocToggle = document.getElementById("mobileTocToggle");
+      const mobileTocPanel = document.getElementById("mobileTocPanel");
+      const tocLinks = document.querySelectorAll(".toc-link, .mobile-toc-link");
+      const sections = document.querySelectorAll("section[data-section], #intro");
+      const readingTimeLabel = document.getElementById("readingTimeLabel");
+
+      // Estimated reading time (you can tweak manually)
+      readingTimeLabel.textContent = "~ 7 минут";
+
+      // Theme handling
+      const THEME_KEY = "parasite_paradox_theme";
+
+      function applyTheme(theme) {
+        if (theme === "light") {
+          body.classList.add("light");
+        } else {
+          body.classList.remove("light");
+        }
+      }
+
+      function toggleTheme() {
+        const isLight = body.classList.contains("light");
+        const newTheme = isLight ? "dark" : "light";
+        applyTheme(newTheme);
+        try {
+          localStorage.setItem(THEME_KEY, newTheme);
+        } catch (e) {
+          // ignore
+        }
+      }
+
+      try {
+        const storedTheme = localStorage.getItem(THEME_KEY);
+        if (storedTheme === "light" || storedTheme === "dark") {
+          applyTheme(storedTheme);
+        } else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) {
+          applyTheme("light");
+        }
+      } catch (e) {
+        // ignore
+      }
+
+      if (themeToggle) {
+        themeToggle.addEventListener("click", toggleTheme);
+      }
+
+      // Mobile TOC
+      if (mobileTocToggle && mobileTocPanel) {
+        mobileTocToggle.addEventListener("click", function () {
+          const open = mobileTocPanel.classList.toggle("open");
+          mobileTocToggle.classList.toggle("open", open);
+        });
+      }
+
+      // Smooth scroll & active link handling
+      function handleTocClick(event) {
+        const link = event.currentTarget;
+        const sectionId = link.getAttribute("data-section-link");
+        if (!sectionId) return;
+        const target =
+          sectionId === "intro"
+            ? document.getElementById("intro")
+            : document.querySelector('section[id="' + sectionId + '"]');
+        if (target) {
+          event.preventDefault();
+          const rect = target.getBoundingClientRect();
+          const offset = rect.top + window.scrollY - 90; // account for top bar
+          window.scrollTo({ top: offset, behavior: "smooth" });
+          if (mobileTocPanel && mobileTocPanel.classList.contains("open")) {
+            mobileTocPanel.classList.remove("open");
+            mobileTocToggle && mobileTocToggle.classList.remove("open");
+          }
+        }
+      }
+
+      tocLinks.forEach((link) => {
+        link.addEventListener("click", handleTocClick);
+      });
+
+      // Scroll spy + reading progress
+      function updateOnScroll() {
+        const docHeight =
+          document.documentElement.scrollHeight - window.innerHeight;
+        const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+        const progress = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+        if (progressBar) {
+          progressBar.style.width = progress.toFixed(1) + "%";
+        }
+
+        // Active section detection
+        let currentSectionId = "intro";
+        let minDelta = Infinity;
+        sections.forEach((section) => {
+          const rect = section.getBoundingClientRect();
+          const delta = Math.abs(rect.top - 110); // near top center
+          const id = section.id || "intro";
+          if (delta < minDelta && rect.top < window.innerHeight - 100) {
+            minDelta = delta;
+            currentSectionId = id;
+          }
+        });
+
+        tocLinks.forEach((link) => {
+          const id = link.getAttribute("data-section-link");
+          const isActive = id === currentSectionId;
+          link.classList.toggle("active", isActive);
+        });
+      }
+
+      window.addEventListener("scroll", updateOnScroll, { passive: true });
+      window.addEventListener("resize", updateOnScroll);
+      document.addEventListener("DOMContentLoaded", updateOnScroll);
+      updateOnScroll();
+    })();
+  </script>
+</body>
+</html>
